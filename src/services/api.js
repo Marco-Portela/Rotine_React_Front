@@ -29,7 +29,14 @@ export async function apiRequest(endpoint, { method = 'GET', body } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
 
+  const text = await response.text();
   const data = await response.json().catch(() => ({}));
+
+  if (response.status === 401) {
+    clearToken();
+    window.location.reload();
+    return;
+  }
 
   if (!response.ok) {
     throw new Error(data.error || data.message || 'Erro na requisição à API.');
