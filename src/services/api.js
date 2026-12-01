@@ -30,9 +30,9 @@ export async function apiRequest(endpoint, { method = 'GET', body } = {}) {
   });
 
   const text = await response.text();
-  const data = await response.json().catch(() => ({}));
+  const data = text ? JSON.parse(text) : {};
 
-  if (response.status === 401) {
+  if (response.status === 401 && token) {
     clearToken();
     window.location.reload();
     return;
