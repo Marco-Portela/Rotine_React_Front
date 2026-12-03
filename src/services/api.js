@@ -1,6 +1,6 @@
-const API_URL = 'http://localhost:3000';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
-function getToken() {
+export function getToken() {
   return localStorage.getItem('rotine_token');
 }
 
@@ -8,8 +8,19 @@ export function setToken(token) {
   localStorage.setItem('rotine_token', token);
 }
 
+export function setUserName(name) {
+  if (name) {
+    localStorage.setItem('rotine_user_name', name);
+  }
+}
+
+export function getUserName() {
+  return localStorage.getItem('rotine_user_name') || '';
+}
+
 export function clearToken() {
   localStorage.removeItem('rotine_token');
+  localStorage.removeItem('rotine_user_name');
 }
 
 export async function apiRequest(endpoint, { method = 'GET', body } = {}) {
@@ -39,7 +50,7 @@ export async function apiRequest(endpoint, { method = 'GET', body } = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(data.error || data.message || 'Erro na requisição à API.');
+    throw new Error(data.error || data.message || `Erro ${response.status} na requisição à API.`);
   }
 
   return data;
